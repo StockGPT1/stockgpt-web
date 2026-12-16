@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LegalFooterLinks } from "@/components/LegalFooterLinks";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
-import { LandingOfferPopup } from "@/components/marketing/LandingOfferPopup";
-import { LimitedTimePriceOffer } from "@/components/LimitedTimePriceOffer";
+import { MONTHLY_PRICE } from "@/lib/core-pricing";
 import { StockIcon } from "@/components/StockIcon";
 import {
   AskStockGPTVisual,
@@ -261,7 +260,7 @@ function ProofStack({ stockCountLabel }: { stockCountLabel: string }) {
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <TrackedLink
-            href="/signup?coupon=50PORTFOLIO2026&source=proof_stack"
+            href="/signup?source=proof_stack"
             eventName="proof_stack_cta_clicked"
             eventProperties={{ destination: "signup" }}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#0a2d1d] px-6 text-center text-[12px] font-black uppercase tracking-[0.12em] !text-white transition hover:bg-[#123d2a] focus:outline-none focus:ring-2 focus:ring-[#0a2d1d] focus:ring-offset-2"
@@ -843,10 +842,10 @@ export function LandingClient({ tickerTape, metrics, topRankings }: LandingClien
                         Core access
                       </p>
                       <h3 className="sg-heading mt-2 text-4xl font-medium text-[#071b11]">
-                        <LimitedTimePriceOffer />
+                        {MONTHLY_PRICE}
                       </h3>
                       <p className="mt-1 text-sm font-bold text-[#66746b]">
-                        per month · founding offer
+                        per month
                       </p>
                     </div>
                     <span className="w-fit rounded-full bg-[#e8f7ee] px-4 py-2 text-[11px] font-black uppercase tracking-[0.14em] text-emerald-700">
@@ -1022,7 +1021,6 @@ export function LandingClient({ tickerTape, metrics, topRankings }: LandingClien
           </div>
         </footer>
       </div>
-      <LandingOfferPopup />
     </main>
   );
 }

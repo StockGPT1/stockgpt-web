@@ -1,38 +1,22 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import test from "node:test";
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import ts from "typescript";
-import * as offerCopy from "../lib/limited-offer.ts";
+import { MONTHLY_PRICE, ANNUAL_PRICE } from "../lib/core-pricing.ts";
 
-const require = createRequire(import.meta.url);
+const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-// Exercise the actual JSX output without booting the app or a billing session.
-function loadComponent(path, name) {
-  const source = readFileSync(new URL(path, import.meta.url), "utf8");
-  const compiled = ts.transpileModule(source, {
-    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS },
-  }).outputText;
-  const exports = {};
-  new Function("require", "exports", compiled)(
-    id => id === "@/lib/limited-offer" ? offerCopy : require(id), exports,
-  );
-  return exports[name];
-}
-
-test("monthly offer is present in server HTML before client effects run", () => {
-  const Offer = loadComponent("../components/LimitedTimePriceOffer.tsx", "LimitedTimePriceOffer");
-  const html = renderToStaticMarkup(React.createElement(Offer));
-  assert.match(html, /sg-limited-offer-current[^>]*>£4\.99</);
-  assert.match(html, /sg-limited-offer-original[^>]*>£18\.99</);
-  assert.match(html, /standard monthly price £18\.99/);
+test("Core shows standard pricing without a launch promotion", () => {
+  assert.equal(MONTHLY_PRICE, "£39.99");
+  assert.equal(ANNUAL_PRICE, "£189.99");
+  for (const path of ["app/pricing/page.tsx", "app/signup/page.tsx", "app/checkout/confirm/page.tsx", "app/landing/ScrollLandingClient.tsx", "app/landing/LandingSections.tsx", "app/landing/LandingClient.tsx", "app/layout.tsx", "components/marketing/MarketingSeoPage.tsx", "components/demo/DemoInfoBox.tsx"]) {
+    assert.doesNotMatch(source(path), /founding offer|OfferPill|LandingOfferPopup|50PORTFOLIO2026|£4\.99|£18\.99/i, path);
+  }
 });
 
-test("founding offer banner makes no invented remaining-places claim", () => {
-  const Banner = loadComponent("../components/OfferSeatsMeter.tsx", "OfferSeatsMeter");
-  const html = renderToStaticMarkup(React.createElement(Banner));
-  assert.match(html, /£4\.99\/month/);
-  assert.doesNotMatch(html, /progressbar|spots|claimed|\d+ left/);
+test("new monthly checkouts use the verified GBP price and ignore legacy offers", () => {
+  const route = source("app/api/create-checkout-session/route.ts");
+  assert.ok(route.includes('price_1UnQgtIldrSzUOixJJiBtd4Z'));
+  assert.match(route, /return MONTHLY_PRICE_ID;/);
+  assert.match(route, /allow_promotion_codes: false/);
+  assert.doesNotMatch(route, /LIMITED_OFFER|discounts:|subscriptions\.update/);
 });

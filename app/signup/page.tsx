@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AuthProviderButtons } from "@/components/AuthProviderButtons";
 import { trackClientEvent } from "@/lib/analytics/client-events";
 import { normaliseInternalRedirect } from "@/lib/auth/redirect";
-import { OFFER_PRICE } from "@/lib/limited-offer";
 import {
   AuthMessage,
   AuthScaffold,
@@ -16,8 +15,6 @@ import {
   authPrimaryButtonClass,
 } from "@/components/auth/AuthScaffold";
 
-const LAUNCH_COUPON = "50PORTFOLIO2026";
-const SAVED_COUPON_KEY = "stockgpt.savedCoupon";
 
 function ConsentCheckbox({
   id,
@@ -72,26 +69,6 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"info" | "success" | "error">("info");
-  const [offerSaved, setOfferSaved] = useState(false);
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      const coupon = new URLSearchParams(window.location.search).get("coupon");
-      const savedCoupon = localStorage.getItem(SAVED_COUPON_KEY);
-
-      if (coupon === LAUNCH_COUPON) {
-        localStorage.setItem(SAVED_COUPON_KEY, LAUNCH_COUPON);
-        localStorage.setItem("stockgpt.savedCouponAt", String(Date.now()));
-      }
-
-      // TODO: Pass this saved code into Stripe Checkout once the checkout route
-      // supports safe, server-validated automatic promotion-code application.
-      setOfferSaved(coupon === LAUNCH_COUPON || savedCoupon === LAUNCH_COUPON);
-    }, 0);
-
-    return () => window.clearTimeout(timeout);
-  }, []);
-
   useEffect(() => {
     if (resendCooldown <= 0) return;
 
@@ -111,7 +88,7 @@ export default function SignupPage() {
       new URLSearchParams(window.location.search).get("next"),
     );
 
-    trackClientEvent("signup_started", { coupon_saved: offerSaved });
+    trackClientEvent("signup_started", { coupon_saved: false });
     setLoading(true);
     setMessage("");
     setMessageTone("info");
@@ -307,12 +284,6 @@ export default function SignupPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {offerSaved && (
-            <AuthMessage tone="info">
-              Founding monthly offer available: {OFFER_PRICE}/month. Review the billing summary before subscribing.
-            </AuthMessage>
-          )}
-
           <AuthProviderButtons
             mode="signup"
             onError={(value) => {

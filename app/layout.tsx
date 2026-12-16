@@ -9,7 +9,7 @@ import { StockAskActionPolish } from "@/components/StockAskActionPolish";
 import { IOSNativeEnhancements } from "@/components/IOSNativeEnhancements";
 import { IOSAppLock } from "@/components/IOSAppLock";
 import "./globals.css";
-import "./limited-time-offer.css";
+import { MONTHLY_GBP } from "@/lib/core-pricing";
 import "./mobile-overflow.css";
 import "./visual-cleanup.css";
 import "./dashboard-right-rail.css";
@@ -122,9 +122,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             operatingSystem: "Web",
             offers: {
               "@type": "Offer",
-              price: "4.99",
+              price: MONTHLY_GBP,
               priceCurrency: "GBP",
-              description: "Limited-time exclusive monthly offer; normally £18.99.",
+              description: "StockGPT Core monthly membership.",
             },
           })}
         </Script>

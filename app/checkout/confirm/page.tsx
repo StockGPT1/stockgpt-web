@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EndorselyReferralInput } from "@/components/EndorselyReferralInput";
 import { LegalFooterLinks } from "@/components/LegalFooterLinks";
-import { LimitedTimePriceOffer } from "@/components/LimitedTimePriceOffer";
 import { StockIcon } from "@/components/StockIcon";
-import { ANNUAL_PRICE, ANNUAL_PLAN_NOTE, MONTHLY_OFFER_NOTE, OFFER_PRICE } from "@/lib/limited-offer";
+import { ANNUAL_PRICE, ANNUAL_PLAN_NOTE, MONTHLY_PLAN_NOTE, MONTHLY_PRICE } from "@/lib/core-pricing";
 import { createClient } from "@/utils/supabase/server";
 
 export const metadata: Metadata = {
@@ -15,7 +14,6 @@ export const metadata: Metadata = {
 type CheckoutConfirmSearchParams = {
   checkout?: string;
   legal?: string;
-  offer?: string;
   plan?: string;
 };
 
@@ -32,22 +30,16 @@ function normalisePlan(value?: string): BillingPlan {
   return value === "annual" ? "annual" : "monthly";
 }
 
-function normaliseOffer(value?: string) {
-  return value?.trim().toUpperCase() === "50PORTFOLIO2026"
-    ? "50PORTFOLIO2026"
-    : null;
-}
-
-function checkoutConfirmHref(plan: BillingPlan, offer: string | null) {
-  return `/checkout/confirm?plan=${plan}${offer ? `&offer=${offer}` : ""}`;
+function checkoutConfirmHref(plan: BillingPlan) {
+  return `/checkout/confirm?plan=${plan}`;
 }
 
 const planCopy = {
   monthly: {
     label: "Core monthly",
-    price: OFFER_PRICE,
+    price: MONTHLY_PRICE,
     cadence: "/ month",
-    note: MONTHLY_OFFER_NOTE,
+    note: MONTHLY_PLAN_NOTE,
   },
   annual: {
     label: "Core annual",
@@ -64,9 +56,8 @@ export default async function CheckoutConfirmPage({
 }) {
   const params = searchParams ? await searchParams : {};
   const selectedPlan = normalisePlan(params.plan);
-  const offer = normaliseOffer(params.offer);
   const copy = planCopy[selectedPlan];
-  const returnPath = checkoutConfirmHref(selectedPlan, offer);
+  const returnPath = checkoutConfirmHref(selectedPlan);
   const encodedReturnPath = encodeURIComponent(returnPath);
   const supabase = await createClient();
   const {
@@ -124,7 +115,7 @@ export default async function CheckoutConfirmPage({
 
               <div className="mt-3 flex flex-wrap items-end gap-2">
                 <h2 className="text-[42px] font-black leading-none tracking-[-0.05em]">
-                  {selectedPlan === "monthly" ? <LimitedTimePriceOffer /> : copy.price}
+                  {copy.price}
                 </h2>
                 <p className="pb-1 text-[13px] font-bold text-[#faf6f0]/52">
                   {copy.cadence}
@@ -135,22 +126,11 @@ export default async function CheckoutConfirmPage({
                 {copy.note} You will be redirected to Stripe. StockGPT does not store your card details.
               </p>
 
-              {offer && selectedPlan === "annual" && (
-                <div className="mt-3 rounded-2xl border border-emerald-300/25 bg-emerald-300/10 px-4 py-3">
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-emerald-200">
-                    Launch promotion requested
-                  </p>
-                  <p className="mt-1 text-[12px] font-semibold leading-5 text-[#faf6f0]/72">
-                    Your launch promotion will be sent to Stripe Checkout. Review the exact discount and renewal amount there.
-                  </p>
-                </div>
-              )}
-
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link href={checkoutConfirmHref("monthly", offer)} className={["rounded-2xl border px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.12em] transition", selectedPlan === "monthly" ? "border-[#ddb159] bg-[#ddb159] text-[#072116]" : "border-[#ddb159]/25 text-[#ddb159] hover:bg-[#ddb159]/10"].join(" ")}>
+                <Link href={checkoutConfirmHref("monthly")} className={["rounded-2xl border px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.12em] transition", selectedPlan === "monthly" ? "border-[#ddb159] bg-[#ddb159] text-[#072116]" : "border-[#ddb159]/25 text-[#ddb159] hover:bg-[#ddb159]/10"].join(" ")}>
                   Monthly
                 </Link>
-                <Link href={checkoutConfirmHref("annual", offer)} className={["rounded-2xl border px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.12em] transition", selectedPlan === "annual" ? "border-[#ddb159] bg-[#ddb159] text-[#072116]" : "border-[#ddb159]/25 text-[#ddb159] hover:bg-[#ddb159]/10"].join(" ")}>
+                <Link href={checkoutConfirmHref("annual")} className={["rounded-2xl border px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.12em] transition", selectedPlan === "annual" ? "border-[#ddb159] bg-[#ddb159] text-[#072116]" : "border-[#ddb159]/25 text-[#ddb159] hover:bg-[#ddb159]/10"].join(" ")}>
                   Annual
                 </Link>
               </div>
@@ -158,12 +138,6 @@ export default async function CheckoutConfirmPage({
               {params.legal === "missing" && (
                 <p className="mt-3 rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-[12px] font-bold leading-5 text-amber-100">
                   Please tick the confirmation box before continuing.
-                </p>
-              )}
-
-              {params.checkout === "offer_unavailable" && (
-                <p className="mt-3 rounded-2xl border border-red-300/30 bg-red-400/10 px-4 py-3 text-[12px] font-bold leading-5 text-red-100">
-                  The launch discount is not configured for checkout yet. Please try again shortly.
                 </p>
               )}
 
@@ -185,7 +159,7 @@ export default async function CheckoutConfirmPage({
                     Log in or create an account before subscribing so Core access is linked correctly.
                   </p>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    <Link href={`/signup${offer ? `?coupon=${offer}&next=${encodedReturnPath}` : `?next=${encodedReturnPath}`}`} className="inline-flex h-11 items-center justify-center rounded-full bg-[#ddb159] px-5 text-[12px] font-black uppercase tracking-[0.14em] text-[#072116] transition hover:brightness-110">
+                    <Link href={`/signup?next=${encodedReturnPath}`} className="inline-flex h-11 items-center justify-center rounded-full bg-[#ddb159] px-5 text-[12px] font-black uppercase tracking-[0.14em] text-[#072116] transition hover:brightness-110">
                       Create account
                     </Link>
                     <Link href={`/login?next=${encodedReturnPath}`} className="inline-flex h-11 items-center justify-center rounded-full border border-[#ddb159]/35 px-5 text-[12px] font-black uppercase tracking-[0.14em] text-[#ddb159] transition hover:bg-[#ddb159]/10">
@@ -197,7 +171,6 @@ export default async function CheckoutConfirmPage({
                 <form action="/api/create-checkout-session" method="post" className="mt-5">
                   <EndorselyReferralInput />
                   <input type="hidden" name="plan" value={selectedPlan} />
-                  {offer && <input type="hidden" name="offer" value={offer} />}
                   <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#ddb159]/20 bg-[#061b12]/60 p-4 text-left transition hover:border-[#ddb159]/40 hover:bg-[#061b12]/80">
                     <input type="checkbox" name="legal_acknowledgement" value="accepted" required className="mt-1 size-4 shrink-0 accent-[#ddb159]" />
                     <span className="text-[12px] font-semibold leading-6 text-[#faf6f0]/68">

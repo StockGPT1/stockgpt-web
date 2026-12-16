@@ -69,7 +69,7 @@ export function DemoInfoBox({
       {isLast ? (
         <div className="mt-2 grid gap-1.5">
           <TrackedLink
-            href="/signup?coupon=50PORTFOLIO2026&source=demo"
+            href="/signup?source=demo"
             eventName="demo_cta_clicked"
             eventProperties={{ destination: "signup", source: "demo" }}
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#ddb159] px-4 text-center text-[11px] font-black leading-4 text-[#072116] transition hover:brightness-105"
@@ -77,7 +77,7 @@ export function DemoInfoBox({
             Create account and build your first Portfolio Draft
           </TrackedLink>
           <TrackedLink
-            href="/signup?coupon=50PORTFOLIO2026&source=demo_stock_check"
+            href="/signup?source=demo_stock_check"
             eventName="demo_cta_clicked"
             eventProperties={{
               destination: "signup",

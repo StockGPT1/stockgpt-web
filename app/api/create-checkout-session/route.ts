@@ -5,10 +5,7 @@ import { stripe } from "@/lib/stripe";
 const LEGAL_VERSION = "2026-05-17";
 
 type BillingPlan = "monthly" | "annual";
-const APPROVED_OFFER = "50PORTFOLIO2026";
-const LIMITED_TIME_MONTHLY_PRICE_ID =
-  process.env.STRIPE_CORE_LIMITED_OFFER_PRICE_ID ??
-  "price_1Tzit3IldrSzUOixERXx9tIb";
+const MONTHLY_PRICE_ID = "price_1UnQgtIldrSzUOixJJiBtd4Z";
 
 function getTrialPeriodDays() {
   const rawValue = process.env.STRIPE_CORE_TRIAL_DAYS;
@@ -28,12 +25,6 @@ function normaliseBillingPlan(value: FormDataEntryValue | null): BillingPlan {
   return value === "annual" ? "annual" : "monthly";
 }
 
-function normaliseOffer(value: FormDataEntryValue | null) {
-  return String(value ?? "").trim().toUpperCase() === APPROVED_OFFER
-    ? APPROVED_OFFER
-    : null;
-}
-
 function getPriceId(plan: BillingPlan) {
   if (plan === "annual") {
     const annualPriceId = process.env.STRIPE_CORE_ANNUAL_PRICE_ID;
@@ -45,13 +36,12 @@ function getPriceId(plan: BillingPlan) {
     return annualPriceId;
   }
 
-  return LIMITED_TIME_MONTHLY_PRICE_ID;
+  return MONTHLY_PRICE_ID;
 }
 
 async function createCheckoutSession(request: Request) {
   const formData = await request.formData();
   const plan = normaliseBillingPlan(formData.get("plan"));
-  const offer = normaliseOffer(formData.get("offer"));
   const legalAcknowledgement = String(
     formData.get("legal_acknowledgement") ?? "",
   );
@@ -59,7 +49,7 @@ async function createCheckoutSession(request: Request) {
   if (legalAcknowledgement !== "accepted") {
     return NextResponse.redirect(
       new URL(
-        `/checkout/confirm?plan=${plan}${offer ? `&offer=${offer}` : ""}&legal=missing`,
+        `/checkout/confirm?plan=${plan}&legal=missing`,
         request.url,
       ),
       { status: 303 },
@@ -68,21 +58,6 @@ async function createCheckoutSession(request: Request) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://stockgpt.pro";
   const endorselyReferral = String(formData.get("endorsely_referral") ?? "");
-  const promotionCodeId =
-    plan === "annual" && offer
-      ? process.env.STRIPE_PROMO_50_FIRST_MONTH?.trim()
-      : undefined;
-
-  if (plan === "annual" && offer && !promotionCodeId) {
-    return NextResponse.redirect(
-      new URL(
-        `/checkout/confirm?plan=${plan}&offer=${offer}&checkout=offer_unavailable`,
-        request.url,
-      ),
-      { status: 303 },
-    );
-  }
-
   let priceId: string;
   let trialPeriodDays: number | undefined;
 
@@ -93,7 +68,7 @@ async function createCheckoutSession(request: Request) {
     console.error("Stripe checkout configuration is incomplete", error);
     return NextResponse.redirect(
       new URL(
-        `/checkout/confirm?plan=${plan}${offer ? `&offer=${offer}` : ""}&checkout=configuration_error`,
+        `/checkout/confirm?plan=${plan}&checkout=configuration_error`,
         request.url,
       ),
       { status: 303 },
@@ -116,7 +91,7 @@ async function createCheckoutSession(request: Request) {
     user_id: user.id,
     plan: `core_${plan}`,
     billing_interval: plan,
-    offer: plan === "monthly" ? "limited_time_exclusive_499" : offer ?? "none",
+    offer: "none",
     endorsely_referral: endorselyReferral,
     legal_version: LEGAL_VERSION,
     legal_acknowledgement: "research_software",
@@ -133,11 +108,7 @@ async function createCheckoutSession(request: Request) {
     session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer_email: user.email,
-      ...(promotionCodeId
-        ? { discounts: [{ promotion_code: promotionCodeId }] }
-        : plan === "annual"
-          ? { allow_promotion_codes: true }
-          : { allow_promotion_codes: false }),
+      allow_promotion_codes: false,
       line_items: [
         {
           price: priceId,
@@ -156,7 +127,7 @@ async function createCheckoutSession(request: Request) {
     console.error("Stripe checkout session creation failed", error);
     return NextResponse.redirect(
       new URL(
-        `/checkout/confirm?plan=${plan}${offer ? `&offer=${offer}` : ""}&checkout=failed`,
+        `/checkout/confirm?plan=${plan}&checkout=failed`,
         request.url,
       ),
       { status: 303 },

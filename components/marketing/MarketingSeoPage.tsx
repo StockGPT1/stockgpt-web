@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
-import { LandingOfferPopup } from "@/components/marketing/LandingOfferPopup";
 import { LegalFooterLinks } from "@/components/LegalFooterLinks";
 import { marketingPages, type MarketingPage } from "@/lib/marketingPages";
 
@@ -155,7 +154,7 @@ export function MarketingSeoPage({ page }: { page: MarketingPage }) {
               Take the 60-second tour
             </TrackedLink>
             <TrackedLink
-              href={`/signup?coupon=50PORTFOLIO2026&source=${source}`}
+              href={`/signup?source=${source}`}
               eventName="seo_page_cta_clicked"
               eventProperties={{ slug: page.slug, destination: "signup" }}
               className="inline-flex min-h-13 items-center justify-center rounded-full border border-[#0a2d1d]/18 bg-white px-7 text-center text-[12px] font-black uppercase tracking-[0.13em] text-[#0a2d1d]"
@@ -284,7 +283,7 @@ export function MarketingSeoPage({ page }: { page: MarketingPage }) {
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <TrackedLink
-                href={`/signup?coupon=50PORTFOLIO2026&source=${source}_portfolio`}
+                href={`/signup?source=${source}_portfolio`}
                 eventName="seo_page_cta_clicked"
                 eventProperties={{
                   slug: page.slug,
@@ -295,7 +294,7 @@ export function MarketingSeoPage({ page }: { page: MarketingPage }) {
                 Build Portfolio Draft
               </TrackedLink>
               <TrackedLink
-                href={`/signup?coupon=50PORTFOLIO2026&source=${source}_stock_check`}
+                href={`/signup?source=${source}_stock_check`}
                 eventName="seo_page_cta_clicked"
                 eventProperties={{
                   slug: page.slug,
@@ -379,7 +378,7 @@ export function MarketingSeoPage({ page }: { page: MarketingPage }) {
               Take the tour
             </TrackedLink>
             <TrackedLink
-              href={`/signup?coupon=50PORTFOLIO2026&source=${source}`}
+              href={`/signup?source=${source}`}
               eventName="seo_page_cta_clicked"
               eventProperties={{ slug: page.slug, destination: "signup_final" }}
               className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#0a2d1d]/18 bg-white px-7 text-[12px] font-black uppercase tracking-[0.12em] text-[#0a2d1d]"
@@ -422,7 +421,6 @@ export function MarketingSeoPage({ page }: { page: MarketingPage }) {
         </div>
       </footer>
 
-      <LandingOfferPopup />
     </main>
   );
 }

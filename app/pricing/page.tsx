@@ -3,10 +3,8 @@ import Link from "next/link";
 import { EndorselyReferralInput } from "@/components/EndorselyReferralInput";
 import { LegalConsentLine } from "@/components/LegalConsentLine";
 import { LegalFooterLinks } from "@/components/LegalFooterLinks";
-import { OfferSeatsMeter } from "@/components/OfferSeatsMeter";
-import { LimitedTimePriceOffer } from "@/components/LimitedTimePriceOffer";
 import { StockIcon } from "@/components/StockIcon";
-import { ANNUAL_PRICE, ANNUAL_PLAN_NOTE, MONTHLY_OFFER_NOTE } from "@/lib/limited-offer";
+import { MONTHLY_PRICE, ANNUAL_PRICE, ANNUAL_PLAN_NOTE, MONTHLY_PLAN_NOTE } from "@/lib/core-pricing";
 
 export const metadata: Metadata = {
   title: "Pricing | StockGPT AI Market Research Plans",
@@ -215,7 +213,6 @@ export default async function PricingPage({
             <p className="mx-auto mt-2 max-w-2xl text-[13px] font-medium leading-relaxed text-[#faf6f0]/58 sm:text-[15px] lg:text-[14px]">
               Core is live now. Executive remains waitlist-only while we build the advanced tier properly.
             </p>
-            <OfferSeatsMeter />
             <UpgradeNotice feature={params.feature} />
 
             {waitlistStatus === "joined" && (
@@ -236,7 +233,7 @@ export default async function PricingPage({
           </div>
 
           <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1fr_0.92fr] lg:items-stretch xl:gap-4">
-            <CoreCard title="Core monthly" price={<LimitedTimePriceOffer />} cadence="/ month" badge="Founding offer" note={MONTHLY_OFFER_NOTE} plan="monthly" highlighted />
+            <CoreCard title="Core monthly" price={MONTHLY_PRICE} cadence="/ month" badge="Monthly billing" note={MONTHLY_PLAN_NOTE} plan="monthly" highlighted />
             <CoreCard title="Core annual" price={ANNUAL_PRICE} cadence="/ year" badge="Annual billing" note={ANNUAL_PLAN_NOTE} plan="annual" />
             <div className="md:col-span-2 lg:col-span-1">
               <ExecutiveCard />
